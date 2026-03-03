@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <title>FC 26 Draft</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Inter:wght@400;700;900&display=swap');
+        
+        body { 
+            background: #010409; 
+            color: white; 
+            font-family: 'Inter', sans-serif; 
+            margin: 0; 
+            display: flex; 
+            justify-content: center; 
+            min-height: 100vh; 
+            overflow-x: hidden; 
+        }
+
+        .fc-font { font-family: 'Orbitron', sans-serif; }
+
+        .container-mobile { 
+            width: 100%; 
+            max-width: 400px; 
+            padding: 24px; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .glass { 
+            background: rgba(255, 255, 255, 0.03); 
+            backdrop-filter: blur(20px); 
+            border: 1px solid rgba(255,255,255,0.1); 
+            border-radius: 28px; 
+            padding: 24px;
+            width: 100%;
+        }
+
+        .btn-draw { 
+            background: linear-gradient(135deg, #00ff87 0%, #60efff 100%); 
+            color: #010409; 
+            font-weight: 900; 
+            border-radius: 20px; 
+            text-transform: uppercase; 
+            box-shadow: 0 10px 30px rgba(0, 255, 135, 0.3);
+            width: 100%;
+            transition: transform 0.2s;
+        }
+
+        .btn-draw:active { transform: scale(0.95); }
+
+        .card-result { 
+            animation: cardIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; 
+            background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(0,0,0,0.5) 100%); 
+            border-radius: 30px; 
+            border: 1px solid rgba(255,255,255,0.1); 
+            margin-bottom: 20px; 
+            padding: 24px;
+            width: 100%;
+            text-align: center;
+        }
+
+        @keyframes cardIn { 
+            from { opacity: 0; transform: scale(0.8) translateY(40px); } 
+            to { opacity: 1; transform: scale(1) translateY(0); } 
+        }
+
+        .logo-box { 
+            background: white; 
+            width: 110px; 
+            height: 110px; 
+            border-radius: 24px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            margin: 16px auto; 
+            padding: 10px;
+            box-shadow: 0 12px 24px rgba(0,0,0,0.4);
+        }
+
+        .player-badge { 
+            background: rgba(0, 255, 135, 0.1); 
+            border: 1px solid rgba(0, 255, 135, 0.3); 
+            color: #00ff87; 
+            padding: 4px 12px; 
+            border-radius: 8px; 
+            font-size: 11px; 
+            font-weight: 900; 
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container-mobile">
+        <div class="my-10 text-center">
+            <h1 class="fc-font text-6xl italic tracking-tighter">FC<span class="text-[#00ff87]">26</span></h1>
+            <p class="text-[10px] tracking-[0.8em] opacity-40 uppercase font-bold mt-2">Elite Draw</p>
+        </div>
+
+        <div class="glass mb-8">
+            <input id="pInp" type="text" placeholder="OYUNCU ADI" 
+                class="w-full bg-white/5 border border-white/10 p-4 rounded-xl text-white text-center outline-none focus:border-[#00ff87] font-bold mb-4 uppercase">
+            <button onclick="add()" class="w-full bg-white/10 py-3 rounded-xl font-bold uppercase text-xs tracking-widest hover:bg-white/20">EKLE</button>
+            <div id="pList" class="flex flex-wrap justify-center gap-2 mt-5"></div>
+        </div>
+
+        <button onclick="draw()" class="btn-draw py-6 text-xl fc-font italic mb-10">KURALARI ÇEK</button>
+
+        <div id="results" class="w-full pb-32"></div>
+    </div>
+
+<script>
+    const teams = [
+        { n: "Man City", id: 281 }, { n: "Liverpool", id: 31 }, { n: "Arsenal", id: 11 }, { n: "Chelsea", id: 631 },
+        { n: "Man United", id: 985 }, { n: "Tottenham", id: 148 }, { n: "Aston Villa", id: 405 }, { n: "Newcastle", id: 762 },
+        { n: "Brighton", id: 1237 }, { n: "West Ham", id: 379 }, { n: "Everton", id: 29 }, { n: "Wolves", id: 543 },
+        { n: "Real Madrid", id: 418 }, { n: "Barcelona", id: 131 }, { n: "Atletico Madrid", id: 13 }, { n: "Real Sociedad", id: 681 },
+        { n: "Athletic Bilbao", id: 621 }, { n: "Girona", id: 12321 }, { n: "Villarreal", id: 1050 }, { n: "Sevilla", id: 368 }, { n: "Real Betis", id: 150 },
+        { n: "Inter Milan", id: 46 }, { n: "AC Milan", id: 5 }, { n: "Juventus", id: 506 }, { n: "Napoli", id: 6195 },
+        { n: "AS Roma", id: 12 }, { n: "Atalanta", id: 800 }, { n: "Lazio", id: 398 }, { n: "Fiorentina", id: 430 },
+        { n: "Bayern München", id: 27 }, { n: "Bayer Leverkusen", id: 15 }, { n: "Dortmund", id: 16 }, { n: "RB Leipzig", id: 23826 },
+        { n: "Frankfurt", id: 24 }, { n: "Stuttgart", id: 79 }, { n: "Wolfsburg", id: 82 },
+        { n: "Galatasaray", id: 141 }, { n: "Fenerbahçe", id: 36 }, { n: "Beşiktaş", id: 114 }, { n: "Trabzonspor", id: 449 },
+        { n: "Paris SG", id: 583 }, { n: "Monaco", id: 162 }, { n: "Marseille", id: 244 }, { n: "Lyon", id: 1041 }, { n: "Lille", id: 1082 },
+        { n: "Sporting CP", id: 336 }, { n: "Benfica", id: 294 }, { n: "Porto", id: 720 }, { n: "Ajax", id: 610 }, { n: "PSV Eindhoven", id: 383 }
+    ];
+
+    let players = [];
+
+    function add() {
+        const inp = document.getElementById('pInp');
+        if(inp.value.trim()){
+            players.push(inp.value.trim().toUpperCase());
+            inp.value = "";
+            render();
+        }
+    }
+
+    function render() {
+        document.getElementById('pList').innerHTML = players.map((p, i) => `
+            <div class="player-badge">
+                ${p} <span onclick="players.splice(${i},1);render()" class="ml-1 cursor-pointer opacity-40">×</span>
+            </div>
+        `).join('');
+    }
+
+    function draw() {
+        if(players.length === 0) return alert("Önce menajer ekleyin!");
+        
+        const res = document.getElementById('results');
+        res.innerHTML = "";
+        
+        // Rastgelelik algoritması (Fisher-Yates)
+        let pool = [...teams];
+        for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+
+        players.forEach((p, i) => {
+            setTimeout(() => {
+                const team = pool[i % pool.length];
+                const div = document.createElement('div');
+                div.className = "card-result shadow-2xl";
+                div.innerHTML = `
+                    <div class="player-badge mb-3">${p}</div>
+                    <div class="fc-font text-2xl italic font-black uppercase text-white tracking-tighter">${team.n}</div>
+                    <div class="logo-box">
+                        <img src="https://tmssl.akamaized.net/images/wappen/head/${team.id}.png" 
+                             class="max-h-full max-w-full object-contain" 
+                             onerror="this.src='https://tmssl.akamaized.net/images/wappen/beispiel/${team.id}.png'">
+                    </div>
+                `;
+                res.prepend(div);
+                if (navigator.vibrate) navigator.vibrate(50);
+            }, i * 400); // Müzik olmadığı için sonuçlar daha hızlı (0.4 sn arayla) gelir
+        });
+    }
+
+    document.getElementById('pInp').addEventListener('keypress', (e) => { if(e.key === 'Enter') add(); });
+</script>
+</body>
+</html>
